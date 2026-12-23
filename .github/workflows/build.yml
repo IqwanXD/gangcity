@@ -1,0 +1,28 @@
+name: Build GangCity JAR
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+
+      - name: Pastikan preverify bisa dijalankan
+        run: chmod +x sdk/bin/preverify || true
+
+      - name: Build JAR
+        run: |
+          WTK="$GITHUB_WORKSPACE/sdk" ./build.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GangCity
+          path: build/GangCity.jar
