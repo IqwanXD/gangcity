@@ -15,12 +15,20 @@ jobs:
           distribution: temurin
           java-version: '8'
 
-      - name: Pastikan preverify bisa dijalankan
-        run: chmod +x sdk/bin/preverify || true
+      - name: Siapkan Java ME API dan preverification
+        run: |
+          mkdir -p sdk/lib
+          curl -fsSL -o sdk/lib/cldcapi11.jar \
+            https://github.com/vipaoL/j2me-build-tools/raw/c1598b6916f2ba2ad5be1c0accd1ed2a54c156f3/WTK2.5.2/lib/cldcapi11.jar
+          curl -fsSL -o sdk/lib/midpapi20.jar \
+            https://github.com/vipaoL/j2me-build-tools/raw/c1598b6916f2ba2ad5be1c0accd1ed2a54c156f3/WTK2.5.2/lib/midpapi20.jar
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq proguard
 
       - name: Build JAR
         run: |
-          WTK="$GITHUB_WORKSPACE/sdk" ./build.sh
+          chmod +x build.sh
+          WTK="$GITHUB_WORKSPACE/sdk" bash build.sh
 
       - uses: actions/upload-artifact@v4
         with:

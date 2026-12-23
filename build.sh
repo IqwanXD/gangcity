@@ -14,10 +14,29 @@ rm -rf build
 mkdir -p build/classes build/pre
 
 echo "==> Compile"
-javac -source 1.8 -target 1.8 -bootclasspath "$CLDC:$MIDP" -d build/classes src/*.java
+javac -source 1.4 -target 1.4 -bootclasspath "$CLDC:$MIDP" -d build/classes src/*.java
 
 echo "==> Preverify"
-"$PREVERIFY" -classpath "$CLDC:$MIDP" -d build/pre build/classes
+if [ -x "$PREVERIFY" ] && "$PREVERIFY" -classpath "$CLDC:$MIDP" -d build/pre build/classes; then
+  :
+elif command -v proguard >/dev/null 2>&1; then
+  proguard \
+    -injars build/classes \
+    -outjars build/pre.jar \
+    -libraryjars "$CLDC" \
+    -libraryjars "$MIDP" \
+    -dontshrink \
+    -dontoptimize \
+    -dontobfuscate \
+    -microedition \
+    -keep 'public class * extends javax.microedition.midlet.MIDlet'
+  rm -rf build/pre
+  mkdir -p build/pre
+  unzip -q build/pre.jar -d build/pre
+else
+  echo "Error: preverify tool not found (PREVERIFY='$PREVERIFY', proguard unavailable)" >&2
+  exit 1
+fi
 
 echo "==> Salin resource"
 cp -r res/* build/pre/
