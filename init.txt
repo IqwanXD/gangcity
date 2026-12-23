@@ -1,0 +1,4 @@
+Nama proyek: gangcity
+Nama aplikasi: gangcity
+Nama paket: -
+Versi: - (-)
